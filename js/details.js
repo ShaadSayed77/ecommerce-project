@@ -1,8 +1,3 @@
-const SUPABASE_URL = "https://mnzijscqujljlgvdopbu.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1uemlqc2NxdWpsamxndmRvcGJ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEyMDAyMzksImV4cCI6MjEwNjc3NjIzOX0.DVJWJBCuNeGOTTi1Nbh_40SmdB5FVoR9irEkgnO8L8s";
-
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
 const params = new URLSearchParams(window.location.search);
 const productId = params.get("id");
  

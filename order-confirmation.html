@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Confirmation - ShopNow</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <h1 class="logo">ShopNow</h1>
+  <nav class="main-nav">
+    <a href="index.html">Home</a>
+    <a href="products.html">Products</a>
+    <a href="about.html">About</a>
+    <a href="cart.html">Cart</a>
+    <span id="auth-nav-slot"></span>
+  </nav>
+</header>
+
+<main style="padding: 2rem; max-width: 800px; margin: auto;">
+  <h2 id="heading">Loading order...</h2>
+  <p>Order Number: <strong id="order-number"></strong></p>
+  <p>Status: <strong id="status"></strong></p>
+  <hr>
+  <h3>Order Summary</h3>
+  <div id="items"></div>
+  <h3>Total: AED <span id="total"></span></h3>
+  <a href="products.html">Continue Shopping</a>
+</main>
+
+<footer class="site-footer">
+  <p>&copy; 2025 ShopNow.</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/app.js"></script>
+
+<script>
+async function loadConfirmation() {
+  const user = await requireLogin();
+  if (!user) return;
+
+  const orderId = new URLSearchParams(
+    window.location.search
+  ).get("id");
+
+  const { data: order, error } = await supabaseClient
+    .from("orderr")
+    .select("*")
+    .eq("order_id", orderId)
+    .single();
+
+  if (error || !order) {
+    document.getElementById("heading").textContent =
+      "Order not found.";
+    return;
+  }
+
+  const { data: items, error: itemError } = await supabaseClient
+    .from("order_item")
+    .select("*, product(name)")
+    .eq("order_id", orderId);
+
+  if (itemError) {
+    alert(itemError.message);
+    return;
+  }
+
+  document.getElementById("heading").textContent =
+    "Order Placed Successfully!";
+  document.getElementById("order-number").textContent =
+    order.order_id;
+  document.getElementById("status").textContent =
+    order.status;
+  document.getElementById("total").textContent =
+    Number(order.total).toFixed(2);
+
+  items.forEach(item => {
+    const row = document.createElement("p");
+    row.textContent =
+      item.product.name + " x " + item.quantity +
+      " - AED " + (item.price * item.quantity).toFixed(2);
+    document.getElementById("items").appendChild(row);
+  });
+}
+
+loadConfirmation();
+</script>
+
+</body>
+</html>

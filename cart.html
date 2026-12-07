@@ -61,7 +61,7 @@
     async function proceedToCheckout() {
       const user = await requireLogin();
       if (user) {
-        alert("Authenticated as " + user.email + ". Ready for Lab 6 Checkout!");
+        window.location.href = "checkout.html";
       }
     }
 

@@ -166,3 +166,58 @@ async function requireLogin() {
 }
 
 updateNavForAuth();
+
+async function placeOrder(name, address, phone) {
+  const user = await requireLogin();
+  if (!user) return;
+
+  const cart = getCart();
+
+  if (cart.length === 0) {
+    alert("Your cart is empty.");
+    return;
+  }
+
+  const button = document.querySelector("#checkout-form button");
+  button.disabled = true;
+
+  try {
+    const subtotal = cart.reduce(
+      (sum, item) => sum + item.price * item.quantity, 0
+    );
+
+    const { data: order, error } = await supabaseClient
+      .from("orderr")
+      .insert({
+        customer_id: user.id,
+        total: subtotal,
+        status: "Paid"
+      })
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    const items = cart.map(item => ({
+      order_id: order.order_id,
+      product_id: item.product_id,
+      quantity: item.quantity,
+      price: item.price
+    }));
+
+    const { error: itemError } = await supabaseClient
+      .from("order_item")
+      .insert(items);
+
+    if (itemError) throw itemError;
+
+    localStorage.removeItem("cart");
+    window.location.href =
+      "order-confirmation.html?id=" + order.order_id;
+
+  } catch (error) {
+    alert("Could not complete order: " + error.message);
+  } finally {
+    button.disabled = false;
+  }
+}
