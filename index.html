@@ -7,22 +7,33 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+
   <header class="site-header">
     <h1 class="logo">ShopNow</h1>
     <nav class="main-nav">
       <a href="index.html">Home</a>
       <a href="products.html">Products</a>
       <a href="about.html">About</a>
+      <a href="cart.html">Cart</a>
+      <span id="auth-nav-slot"></span>
     </nav>
   </header>
- 
-  <section class="hero">
-    <h2>Everyday tech, honest prices.</h2>
-  </section>
- 
-  <section class="product-grid" id="featured-products"></section>
- 
-  <footer class="site-footer"><p>&copy; 2025 ShopNow.</p></footer>
+
+  <main style="padding: 2rem; max-width: 800px; margin: 0 auto; text-align: center;">
+    <section class="products-header">
+      <h2>Welcome to ShopNow</h2>
+      <p>Find the technology you need at honest prices.</p>
+    </section>
+    <br>
+    <a href="products.html" class="category-btn" style="text-decoration: none; display: inline-block; padding: 0.75rem 1.5rem;">Browse Our Products</a>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; 2025 ShopNow.</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/app.js"></script>
+
 </body>
 </html>

@@ -1,110 +1,10 @@
-const products = [
-    {
-        id: 1,
-        name: "PlayStation 5 Pro",
-        category: "Consoles",
-        price: 2999,
-        stock: 6
-    },
-    {
-        id: 2,
-        name: "Xbox Series X",
-        category: "Consoles",
-        price: 2399,
-        stock: 4
-    },
-    {
-        id: 3,
-        name: "Nintendo Switch OLED",
-        category: "Consoles",
-        price: 1399,
-        stock: 12
-    },
-    {
-        id: 4,
-        name: "ROG Strix Gaming Laptop",
-        category: "PCs & Laptops",
-        price: 7499,
-        stock: 3
-    },
-    {
-        id: 5,
-        name: "MSI Aegis Gaming Desktop",
-        category: "PCs & Laptops",
-        price: 8999,
-        stock: 0
-    },
-    {
-        id: 6,
-        name: "Alienware 27 360Hz Monitor",
-        category: "Displays",
-        price: 2499,
-        stock: 5
-    },
-    {
-        id: 7,
-        name: 'Gigabyte 34" Curved Ultrawide',
-        category: "Displays",
-        price: 1899,
-        stock: 8
-    },
-    {
-        id: 8,
-        name: "Logitech G Pro X Superlight 2",
-        category: "Peripherals",
-        price: 599,
-        stock: 20
-    },
-    {
-        id: 9,
-        name: "Razer Huntsman V3 Pro Keyboard",
-        category: "Peripherals",
-        price: 999,
-        stock: 7
-    },
-    {
-        id: 10,
-        name: "SteelSeries Arctis Nova Pro",
-        category: "Audio",
-        price: 1399,
-        stock: 9
-    },
-    {
-        id: 11,
-        name: "HyperX Cloud III Wireless",
-        category: "Audio",
-        price: 599,
-        stock: 15
-    },
-    {
-        id: 12,
-        name: "DualSense Edge Wireless Controller",
-        category: "Peripherals",
-        price: 849,
-        stock: 2
-    },
-    {
-        id: 13,
-        name: "Secretlab Titan Evo Gaming Chair",
-        category: "Furniture",
-        price: 2199,
-        stock: 4
-    },
-    {
-        id: 14,
-        name: "Elgato Stream Deck MK.2",
-        category: "Streaming",
-        price: 629,
-        stock: 11
-    },
-    {
-        id: 15,
-        name: "Elgato Facecam Pro 4K",
-        category: "Streaming",
-        price: 1199,
-        stock: 0
-    }
-];
+const SUPABASE_URL = "https://mnzijscqujljlgvdopbu.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1uemlqc2NxdWpsamxndmRvcGJ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEyMDAyMzksImV4cCI6MjEwNjc3NjIzOX0.DVJWJBCuNeGOTTi1Nbh_40SmdB5FVoR9irEkgnO8L8s";
+
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// Global products array
+let products = [];
 
 // Display products
 function renderProducts(list) {
@@ -125,32 +25,25 @@ function renderProducts(list) {
         ? "Low Stock"
         : "In Stock";
 
+    const categoryName = product.category ? product.category.category_name : "General";
+
     container.innerHTML += `
       <div class="product">
         <h3>${product.name}</h3>
-        <p>Category: ${product.category}</p>
-        <p>AED ${product.price.toLocaleString()}</p>
+        <p>Category: ${categoryName}</p>
+        <p>AED ${Number(product.price).toLocaleString()}</p>
         <p class="stock">${stockLabel}</p>
         <button
           ${product.stock === 0 ? "disabled" : ""}
-          onclick="addToCart(${product.id})"
+          onclick='addToCart(${JSON.stringify(product)})'
         >
           ${product.stock === 0 ? "Out of Stock" : "Add to Cart"}
         </button>
+        <br><br>
+        <a href="product-detail.html?id=${product.product_id}">View details</a>
       </div>
     `;
   });
-}
-
-// Add to cart
-function addToCart(productId) {
-  const product = products.find(p => p.id === productId);
-  if (!product) return;
-  if (product.stock === 0) {
-    alert("This product is out of stock.");
-    return;
-  }
-  alert(product.name + " has been added to your cart!");
 }
 
 // Search
@@ -169,11 +62,12 @@ if (searchBox) {
 document.querySelectorAll(".category-btn").forEach(button => {
   button.addEventListener("click", () => {
     const category = button.dataset.category;
+    if (!category) return;
     if (category === "All") {
       renderProducts(products);
     } else {
       const filteredProducts = products.filter(
-        product => product.category === category
+        product => product.category && product.category.category_name === category
       );
       renderProducts(filteredProducts);
     }
@@ -194,5 +88,81 @@ if (sortSelect) {
   });
 }
 
-// Show all products when page loads
-renderProducts(products);
+// Fetch products from Supabase database
+async function loadProducts() {
+  const container = document.getElementById("product-list");
+  if (!container) return;
+
+  const { data, error } = await supabaseClient
+    .from("product")
+    .select("*, category(category_name)")
+    .order("name");
+ 
+  if (error) {
+    container.innerHTML = `<p>Could not load products: ${error.message}</p>`;
+    return;
+  }
+  
+  products = data;
+  renderProducts(products);
+}
+
+loadProducts();
+
+// --- PART A: CART HELPER FUNCTIONS ---
+function getCart() {
+  return JSON.parse(localStorage.getItem("cart") || "[]");
+}
+
+function saveCart(cart) {
+  localStorage.setItem("cart", JSON.stringify(cart));
+}
+
+function addToCart(product) {
+  const cart = getCart();
+  const existing = cart.find(item => item.product_id === product.product_id);
+  if (existing) {
+    existing.quantity += 1;
+  } else {
+    cart.push({ ...product, quantity: 1 });
+  }
+  saveCart(cart);
+  alert(product.name + " has been added to your cart!");
+}
+
+function removeFromCart(productId) {
+  saveCart(getCart().filter(item => item.product_id !== productId));
+}
+
+function updateQuantity(productId, quantity) {
+  if (quantity <= 0) return removeFromCart(productId);
+  const cart = getCart().map(item =>
+    item.product_id === productId ? { ...item, quantity: Number(quantity) } : item
+  );
+  saveCart(cart);
+}
+
+// --- PART B: SUPABASE AUTH NAVBAR & ROUTE GUARD ---
+async function updateNavForAuth() {  
+  const { data: { user } } = await supabaseClient.auth.getUser();  
+  const navSlot = document.getElementById("auth-nav-slot");  
+  if (!navSlot) return;
+  if (user) {    
+    navSlot.innerHTML = `<span>Hi, ${user.email}</span> <a href="#" onclick="logout()">Log out</a>`;  
+  } else {    
+    navSlot.innerHTML = `<a href="login.html">Login</a>`;  
+  }
+} 
+
+async function logout() {  
+  await supabaseClient.auth.signOut();  
+  window.location.href = "index.html";
+} 
+
+async function requireLogin() {  
+  const { data: { user } } = await supabaseClient.auth.getUser();  
+  if (!user) window.location.href = "login.html";  
+  return user;
+}
+
+updateNavForAuth();

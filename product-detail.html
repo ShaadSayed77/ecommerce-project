@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Details — ShopNow</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <h1 class="logo">ShopNow</h1>
+    <nav class="main-nav">
+      <a href="index.html">Home</a>
+      <a href="products.html">Products</a>
+      <a href="about.html">About</a>
+      <a href="cart.html">Cart</a>
+      <span id="auth-nav-slot"></span>
+    </nav>
+  </header>
+
+  <main style="padding: 2rem; max-width: 800px; margin: 0 auto;">
+    <a href="products.html">&larr; Back to Products</a>
+
+    <section class="products-header" style="margin-top: 1rem;">
+      <h2>Product Information</h2>
+      <p>Complete details for the selected item.</p>
+    </section>
+
+    <section class="product-grid" id="detail" style="margin-top: 1.5rem; display: block;">
+      <p>Loading product details...</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; 2025 ShopNow.</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/app.js"></script>
+  <script src="js/details.js"></script>
+
+</body>
+</html>

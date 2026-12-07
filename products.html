@@ -1,102 +1,54 @@
 <!DOCTYPE html>
-
 <html lang="en">
-
 <head>
-
-<meta charset="UTF-8">
-
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>ShopNow — Products</title>
-
-<link rel="stylesheet" href="css/style.css">
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products — ShopNow</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
-
-
 <body>
 
+  <header class="site-header">
+    <h1 class="logo">ShopNow</h1>
+    <nav class="main-nav">
+      <a href="index.html">Home</a>
+      <a href="products.html">Products</a>
+      <a href="about.html">About</a>
+      <a href="cart.html">Cart</a>
+      <span id="auth-nav-slot"></span>
+    </nav>
+  </header>
 
-<header class="site-header">
+  <main>
+    <section class="products-header">
+      <h2>Our Products</h2>
+      <p>Find the technology you need at honest prices.</p>
+    </section>
 
-<h1 class="logo">ShopNow</h1>
+    <input type="text" id="search-box" placeholder="Search products...">
 
+    <div class="category-buttons">
+      <button class="category-btn" data-category="All">All</button>
+      <button class="category-btn" data-category="Computers">Computers</button>
+      <button class="category-btn" data-category="Phones">Phones</button>
+      <button class="category-btn" data-category="Accessories">Accessories</button>
+    </div>
 
-<nav class="main-nav">
+    <select id="sort-select">
+      <option value="default">Sort Products</option>
+      <option value="low-high">Price: Low to High</option>
+      <option value="high-low">Price: High to Low</option>
+    </select>
 
-<a href="index.html">Home</a>
+    <section class="product-grid" id="product-list"></section>
+  </main>
 
-<a href="products.html">Products</a>
+  <footer class="site-footer">
+    <p>&copy; 2025 ShopNow.</p>
+  </footer>
 
-<a href="about.html">About</a>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/app.js"></script>
 
-</nav>
-
-</header>
-
-
-<main>
-
-
-<section class="products-header">
-
-<h2>Our Products</h2>
-
-<p>Find the technology you need at honest prices.</p>
-
-</section>
-
-<input
-
-type="text"
-
-id="search-box"
-
-placeholder="Search products...">
-
-
-<div class="category-buttons">
-
-<button class="category-btn" data-category="All">All</button>
-
-<button class="category-btn" data-category="Consoles">Consoles</button>
-
-<button class="category-btn" data-category="PCs & Laptops">PCs & Laptops</button>
-
-<button class="category-btn" data-category="Displays">Displays</button>
-
-<button class="category-btn" data-category="Peripherals">Peripherals</button>
-
-<button class="category-btn" data-category="Audio">Audio</button>
-
-<button class="category-btn" data-category="Furniture">Furniture</button>
-
-<button class="category-btn" data-category="Streaming">Streaming</button>
-
-</div>
-
-
-<select id="sort-select">
-
-<option value="default">Sort Products</option>
-
-<option value="low-high">Price: Low to High</option>
-
-<option value="high-low">Price: High to Low</option>
-
-</select>
-
-
-<section class="product-grid" id="product-list"></section>
-
-<script src="js/app.js"></script>
-
-<footer class="site-footer">
-
-<p>&copy; 2025 ShopNow.</p>
-
-</footer>
 </body>
-
 </html>
