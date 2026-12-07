@@ -221,3 +221,72 @@ async function placeOrder(name, address, phone) {
     button.disabled = false;
   }
 }
+
+function scoreProduct(product, queryWords) {
+  const category = product.category?.category_name || "";
+  const text = `${product.name} ${product.description || ""} ${category}`.toLowerCase();
+
+  let score = 0;
+  queryWords.forEach(word => {
+    if (text.includes(word)) score++;
+  });
+
+  return score;
+}
+
+function extractMaxPrice(query) {
+  const match = query.match(/(?:under|below)\s+(\d+)/i);
+  return match ? Number(match[1]) : null;
+}
+
+function smartSearch(query, products) {
+  const maxPrice = extractMaxPrice(query);
+
+  const candidates = maxPrice !== null
+    ? products.filter(p => Number(p.price) <= maxPrice)
+    : products;
+
+  const queryWords = query
+    .replace(/(?:under|below)\s+\d+/gi, "")
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(word => word.length > 2);
+
+  return candidates
+    .map(p => ({
+      product: p,
+      score: scoreProduct(p, queryWords)
+    }))
+    .filter(r => r.score > 0 ||
+      (queryWords.length === 0 && maxPrice !== null))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 5)
+    .map(r => r.product);
+}
+
+const smartSearchBox = document.getElementById("smart-search");
+
+if (smartSearchBox) {
+  smartSearchBox.addEventListener("input", e => {
+    const query = e.target.value.trim();
+    const resultsDiv = document.getElementById("smart-results");
+
+    resultsDiv.replaceChildren();
+
+    if (query.length < 3) return;
+
+    const matches = smartSearch(query, products);
+
+    if (matches.length === 0) {
+      resultsDiv.textContent = "No matches. Try different words.";
+      return;
+    }
+
+    matches.forEach(p => {
+      const row = document.createElement("p");
+      row.textContent = `${p.name} — AED ${Number(p.price).toFixed(2)}`;
+      row.style.padding = "8px";
+      resultsDiv.appendChild(row);
+    });
+  });
+}
